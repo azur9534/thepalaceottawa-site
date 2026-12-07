@@ -214,32 +214,30 @@
       ╚══════════════════════════════════════════════════════════════╝
       -->
 
-      <!-- NEXT EVENT 1 — ← EDIT THIS -->
+      <!-- NEXT EVENTS — fallback; the script below auto-loads the next 2 upcoming events from events.html -->
       <div class="event-preview-card">
         <div class="event-preview-date">
           <span class="event-day">FRI</span>
-          <span class="event-num">04</span>
+          <span class="event-num">11</span>
           <span class="event-month">DEC</span>
         </div>
         <div class="event-preview-info">
-          <h4>CIRCLE</h4>             <!-- ← event title -->
-          <p>Dancehall · Kompa · Island Vibes</p> <!-- ← genres -->
-          <span class="event-tag">Special Event</span> <!-- ← badge -->
+          <h4>CHIIC &amp; SEXY</h4>
+          <p>Hip Hop · Afro-House · Amapiano · Afrobeats</p>
+          <span class="event-tag">Palace Night</span>
         </div>
         <a href="events.html" class="event-arrow">→</a>
       </div>
-
-      <!-- NEXT EVENT 2 — ← EDIT THIS -->
       <div class="event-preview-card">
         <div class="event-preview-date">
-          <span class="event-day">SAT</span>   <!-- ← day abbrev -->
-          <span class="event-num">05</span>    <!-- ← day number -->
-          <span class="event-month">DEC</span> <!-- ← month abbrev -->
+          <span class="event-day">SAT</span>
+          <span class="event-num">12</span>
+          <span class="event-month">DEC</span>
         </div>
         <div class="event-preview-info">
-          <h4>AFRO HOUSE</h4>
-          <p>Afro-House · Amapiano · Afrobeats</p>
-          <span class="event-tag">Palace Night</span>
+          <h4>TEEJAY LIVE IN OTTAWA</h4>
+          <p>Dancehall</p>
+          <span class="event-tag">Special Event</span>
         </div>
         <a href="events.html" class="event-arrow">→</a>
       </div>
@@ -322,5 +320,26 @@
 </footer>
 
 <script src="js/main.js"></script>
+<script>
+// Auto-update "Next Up at Palace" from events.html (next 2 events, today or later)
+(function(){
+  var box=document.getElementById('eventsPreview'); if(!box||!window.fetch) return;
+  fetch('events.html',{cache:'no-store'}).then(function(r){return r.text();}).then(function(html){
+    var doc=new DOMParser().parseFromString(html,'text/html');
+    var t=new Date(); var today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    var cards=[].slice.call(doc.querySelectorAll('.event-card[data-date]'))
+      .filter(function(c){return c.getAttribute('data-date')>=today;})
+      .sort(function(a,b){return a.getAttribute('data-date')<b.getAttribute('data-date')?-1:1;}).slice(0,2);
+    if(!cards.length) return;
+    function tx(c,s){var e=c.querySelector(s);return e?e.textContent.trim():'';}
+    function esc(v){var d=document.createElement('div');d.textContent=v;return d.innerHTML;}
+    box.innerHTML=cards.map(function(c){
+      var a=c.querySelector('.event-card-action a'); var href=a?a.getAttribute('href'):'events.html';
+      var ext=/^https?:/.test(href)?' target="_blank" rel="noopener"':'';
+      return '<div class="event-preview-card"><div class="event-preview-date"><span class="event-day">'+esc(tx(c,'.ec-day'))+'</span><span class="event-num">'+esc(tx(c,'.ec-num'))+'</span><span class="event-month">'+esc(tx(c,'.ec-month'))+'</span></div><div class="event-preview-info"><h4>'+esc(tx(c,'h4'))+'</h4><p>'+esc(tx(c,'.event-genre'))+'</p><span class="event-tag">'+esc(tx(c,'.event-type-badge'))+'</span></div><a href="events.html" class="event-arrow">→</a></div>';
+    }).join('');
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
